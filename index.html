@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLW Medilag Check-in</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#161a2b;--muted:#6b7185;--line:#c9cddb;--accent:#3b5bdb;--ok:#1b7f4b;--err:#c92a2a}
+@media (prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c1f2b;--text:#eef0f7;--muted:#9aa1b8;--line:#3a3f55;--accent:#7c93ff;--ok:#4cc38a;--err:#ff8787}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:16px}
+.card{background:var(--card);width:100%;max-width:460px;border-radius:20px;padding:24px;border:1px solid var(--line)}
+h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 12px}
+p.sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+label{display:block;font-size:.9rem;margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;font-size:1rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+button{width:100%;margin-top:20px;padding:14px;font-size:1rem;font-weight:600;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);margin-top:10px}
+button:disabled{opacity:.6}
+.msg{margin-top:12px;font-size:.9rem;color:var(--err);min-height:1.2em}
+.ok{text-align:center;padding:10px 0}.ok .tick{font-size:3rem;color:var(--ok)}
+.note{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="card">
+  <h1>BLW Medilag</h1>
+  <p class="sub" id="sub">Check in with your phone number</p>
+
+  <section id="s1">
+    <label for="ph">Phone number</label>
+    <input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0906 432 5100">
+    <button id="go">Check in</button>
+    <div class="msg" id="m1"></div>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="note">We couldn't find this number. Please register to complete your check-in.</div>
+    <label for="title">Title</label>
+    <select id="title"><option value="">Select title</option>
+      <option>Brother</option><option>Sister</option><option>Deacon</option><option>Deaconess</option><option>Pastor</option></select>
+    <div class="row">
+      <div><label for="fn">First name</label><input id="fn" autocomplete="given-name" placeholder="Your first name"></div>
+      <div><label for="sn">Surname</label><input id="sn" autocomplete="family-name" placeholder="Your surname"></div>
+    </div>
+    <label for="ph2">Phone</label>
+    <input id="ph2" type="tel" inputmode="tel">
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="email" placeholder="you@example.com">
+    <div class="row">
+      <div><label for="bd">Birthday (day)</label><select id="bd"></select></div>
+      <div><label for="bm">Month</label><select id="bm"></select></div>
+    </div>
+    <label for="kc">KingsChat (if you have)</label>
+    <input id="kc" placeholder="@username">
+    <label for="ac">Age category</label>
+    <select id="ac"><option value="">Select age category</option>
+      <option>Minor (0-13)</option><option>Teen (13-18)</option><option>Adult (18+)</option></select>
+    <label for="ch">My church</label>
+    <select id="ch"><option value="">Select church</option><option>Blw Medilag 1</option><option>Blw Medilag 2</option><option>Others</option></select>
+    <button id="reg">Register &amp; check in</button>
+    <button class="ghost" id="back">Back</button>
+    <div class="msg" id="m2"></div>
+  </section>
+
+  <section id="s3" hidden>
+    <div class="ok"><div class="tick">✓</div><h2 id="hi">Checked in</h2><p class="sub" id="when"></p></div>
+    <button class="ghost" id="next">Check in someone else</button>
+  </section>
+</div>
+
+<script>
+// ====== PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) ======
+const SUPABASE_URL = "https://pgzqbfiebzektkpfivul.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_2jHAA0zv8jGtkeIqs1TV5g_StNzIdKK";
+// =======================================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+$("bd").innerHTML='<option value="">Day</option>'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("");
+$("bm").innerHTML='<option value="">Month</option>'+months.map(m=>`<option>${m}</option>`).join("");
+
+function show(n){["s1","s2","s3"].forEach((s,i)=>$(s).hidden=i+1!==n);
+  $("sub").textContent=n===1?"Check in with your phone number":n===2?"New here? Register below":"";}
+async function run(fn,args,btn,msg,onOk){
+  btn.disabled=true;msg.textContent="";
+  const {data,error}=await sb.rpc(fn,args);
+  btn.disabled=false;
+  if(error||!data){msg.textContent="Something went wrong. Please try again.";return}
+  if(data.status==="invalid"){msg.textContent="Please check your phone number and the required fields.";return}
+  onOk(data);
+}
+function done(r,text){$("hi").textContent=`Welcome, ${r.title?r.title+" ":""}${r.firstName}!`;$("when").textContent=text;show(3)}
+
+$("go").onclick=()=>run("check_in",{p_phone:$("ph").value},$("go"),$("m1"),r=>{
+  if(r.status==="ok")done(r,"You're checked in.");
+  else{$("ph2").value=$("ph").value;show(2)}
+});
+$("back").onclick=()=>show(1);
+$("reg").onclick=()=>{
+  const v=k=>$(k).value.trim();
+  const d={title:v("title"),firstName:v("fn"),surname:v("sn"),phone:v("ph2"),email:v("em"),birthDay:v("bd"),birthMonth:v("bm"),kingschat:v("kc"),ageCategory:v("ac"),church:v("ch")};
+  if(!d.title||!d.firstName||!d.surname||!d.phone||!d.birthDay||!d.birthMonth||!d.ageCategory||!d.church){
+    $("m2").textContent="Please fill in all required fields (KingsChat and email are optional).";return}
+  run("register_member",{p:d},$("reg"),$("m2"),r=>done(r,"You're registered and checked in."));
+};
+$("next").onclick=()=>{["ph","ph2","fn","sn","em","kc"].forEach(i=>$(i).value="");["title","bd","bm","ac","ch"].forEach(i=>$(i).value="");show(1)};
+</script>
+</body>
+</html>
