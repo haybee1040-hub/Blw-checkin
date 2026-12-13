@@ -61,6 +61,10 @@ button:disabled{opacity:.6}
       <option>Minor (0-13)</option><option>Teen (13-18)</option><option>Adult (18+)</option></select>
     <label for="ch">My church</label>
     <select id="ch"><option value="">Select church</option><option>Blw Medilag 1</option><option>Blw Medilag 2</option><option>Others</option></select>
+    <label for="ad">Address</label>
+<input id="ad" autocomplete="street-address" placeholder="Your home address">
+<label for="ib">Invited by</label>
+<input id="ib" placeholder="Who invited you? (optional)">
     <button id="reg">Register &amp; check in</button>
     <button class="ghost" id="back">Back</button>
     <div class="msg" id="m2"></div>
@@ -102,12 +106,12 @@ $("go").onclick=()=>run("check_in",{p_phone:$("ph").value},$("go"),$("m1"),r=>{
 $("back").onclick=()=>show(1);
 $("reg").onclick=()=>{
   const v=k=>$(k).value.trim();
-  const d={title:v("title"),firstName:v("fn"),surname:v("sn"),phone:v("ph2"),email:v("em"),birthDay:v("bd"),birthMonth:v("bm"),kingschat:v("kc"),ageCategory:v("ac"),church:v("ch")};
-  if(!d.title||!d.firstName||!d.surname||!d.phone||!d.birthDay||!d.birthMonth||!d.ageCategory||!d.church){
+  const d={title:v("title"),firstName:v("fn"),surname:v("sn"),phone:v("ph2"),email:v("em"),birthDay:v("bd"),birthMonth:v("bm"),kingschat:v("kc"),ageCategory:v("ac"),church:v("ch"),address:v("ad"),invitedBy:v("ib")};
+  if(!d.title||!d.firstName||!d.surname||!d.phone||!d.birthDay||!d.birthMonth||!d.ageCategory||!d.church||!d.address){
     $("m2").textContent="Please fill in all required fields (KingsChat and email are optional).";return}
   run("register_member",{p:d},$("reg"),$("m2"),r=>done(r,"You're registered and checked in."));
 };
-$("next").onclick=()=>{["ph","ph2","fn","sn","em","kc"].forEach(i=>$(i).value="");["title","bd","bm","ac","ch"].forEach(i=>$(i).value="");show(1)};
+$("next").onclick=()=>{[["ph","ph2","fn","sn","em","kc","ad","ib"]].forEach(i=>$(i).value="");["title","bd","bm","ac","ch"].forEach(i=>$(i).value="");show(1)};
 </script>
 </body>
 </html>
