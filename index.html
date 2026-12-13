@@ -111,7 +111,7 @@ $("reg").onclick=()=>{
     $("m2").textContent="Please fill in all required fields (KingsChat and email are optional).";return}
   run("register_member",{p:d},$("reg"),$("m2"),r=>done(r,"You're registered and checked in."));
 };
-$("next").onclick=()=>{[["ph","ph2","fn","sn","em","kc","ad","ib"]].forEach(i=>$(i).value="");["title","bd","bm","ac","ch"].forEach(i=>$(i).value="");show(1)};
+$("next").onclick=()=>{["ph","ph2","fn","sn","em","kc","ad","ib"].forEach(i=>$(i).value="");["title","bd","bm","ac","ch"].forEach(i=>$(i).value="");show(1)};
 </script>
 </body>
 </html>
